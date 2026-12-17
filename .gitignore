@@ -1,0 +1,14 @@
+.lake/
+.deps/
+*.olean
+*.ilean
+*.trace
+*.aux
+*.log
+*.out
+*.synctex.gz
+.DS_Store
+/AGENTS.md
+/LITERATURE.md
+/REVIEW.md
+__pycache__/

@@ -1,0 +1,24 @@
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Mathlib revision: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+Build completed successfully (2980 jobs).
+'UnitFraction.prime_supply_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitFraction.choose_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitFraction.bounded_multiplier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitFraction.make_bundle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitFraction.Bundle.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitFraction.exactOne_iff_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitFraction.fitsTwo_iff_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitFraction.standard_denominators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitFraction.three_class_packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitFraction.rawSelection_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitFraction.prepare_bundles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitFraction.sparse_matrix_to_two_bins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitFraction.path_connected' depends on axioms: [propext, Quot.sound]
+'UnitFraction.clause_triplet' does not depend on any axioms
+'UnitFraction.solution_from_sign_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitFraction.strict_ratio_separates_two_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitFraction.additive_one_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+17 declaration audits passed.
+CRT demo: source YES=True; 2 bundles, 242484 explicitly listed items
+CRT demo: source YES=False; 3 bundles, 4019850 explicitly listed items
+7 SAT/source checks; two bounded CRT encodings; exact-volume and split examples passed.

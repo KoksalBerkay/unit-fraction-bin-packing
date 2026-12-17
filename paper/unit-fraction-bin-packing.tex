@@ -1,0 +1,281 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{amssymb}
+\hypersetup{pdftitle={Two-bin hardness for unit-fraction bin packing},pdfauthor={Köksal Berkay Denktaş},pdfkeywords={unit-fraction bin packing, strong NP-completeness, Lean}}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\lcmop}{\operatorname{lcm}}
+\newcommand{\UFBP}{\textsc{Unit-Fraction Bin Packing}}
+\newcommand{\exact}{\textsc{One-in-Three Sat}}
+\title[Two-bin hardness for unit fractions]{Two-bin hardness for unit-fraction bin packing}
+\author{K\"oksal Berkay Denkta\c{s}}
+\thanks{ORCID: \href{https://orcid.org/0009-0008-9261-1007}{0009-0008-9261-1007}.}
+\date{December 2026}
+\subjclass[2020]{68Q17, 68W25, 90C27}
+\keywords{unit-fraction bin packing, strong NP-completeness, fixed two bins, absolute approximation, formal verification}
+
+\begin{document}
+\begin{abstract}
+Deciding whether an explicit list of unit fractions of total size two fits
+into two unit-capacity bins is strongly NP-complete. This answers a
+question of Bar-Noy, Ladner and Tamir. The reduction replaces each weight
+in a rational partition instance with a group of unit fractions, one of
+which marks the weight as selected. Each group can be split between bins.
+Coprimality ensures that the selected weights still sum to the required
+target. The reduction gives a feasible three-bin packing on every input.
+Together with the known additive-one algorithm, this makes \(3/2\) the
+optimal deterministic polynomial-time absolute approximation ratio
+unless \(\mathrm{P}=\mathrm{NP}\).
+\end{abstract}
+\maketitle
+
+\section{The problem}
+An input lists denominators \(d_1,\ldots,d_m\ge2\), one per item. Each
+item has size \(1/d_j\) and must go whole into a bin of capacity one.
+Write \(\OPT\) for the minimum number of bins. When the total size is two,
+a two-bin packing is equivalent to a subset of weight one.
+
+Bar-Noy, Ladner and Tamir asked whether the offline unit-bin problem is
+NP-hard \cite[\S6(2)]{bnt}. Their hardness theorem permits a bin capacity
+\(1/k\) with \(k\) part of the input. Scaling to capacity one sends
+\(1/d\) to \(k/d\), which need not be a unit fraction. N\'emeth later
+gave exact algorithms for special cases and recorded the complexity of
+the general unit-bin problem as unknown \cite{nemeth}.
+
+\begin{theorem}\label{thm:hard}
+Given a list of unit fractions with total size exactly two, deciding whether it fits into two bins of capacity one is strongly NP-complete. The reduction produces a feasible packing into three bins in every instance. In particular, finding the offline optimum for unit-fraction items and unit bins is strongly NP-hard.
+\end{theorem}
+
+\begin{theorem}\label{thm:ratio}
+There is a deterministic polynomial-time algorithm with absolute ratio \(3/2\) on nonempty instances. A deterministic polynomial-time algorithm with any absolute ratio strictly below \(3/2\) would imply \(\mathrm{P}=\mathrm{NP}\). This is an absolute threshold; the asymptotic ratio is one.
+\end{theorem}
+
+The reduction first expresses \exact{} as a rational subset problem with
+bounded individual denominators. It then replaces each rational weight
+with unit-fraction items and uses two groups of fixed total weight to
+leave exactly \(1/3\) of each bin available. The main step recovers a
+subset of weight \(1/3\) even when items from a group go to different bins.
+
+The \(3/2\) lower bound comes from distinguishing two bins from three.
+For unit fractions, Any Fit Decreasing already achieves an additive gap
+of one \cite[Theorem~3.1]{bnt}. Arbitrary rational sizes permit larger
+additive gaps, including in exact-volume settings \cite{openai,yuansun}.
+
+\section{A bounded rational selection instance}
+\label{sec:source}
+I start with \exact{}, which is NP-complete even for positive clauses of exactly three literals \cite{schaefer}. The construction below also allows signed clauses with up to three literals. Write \(\varepsilon=+1\) for a positive occurrence and \(\varepsilon=-1\) for a negative occurrence. I give each occurrence its own sign \(x\in\{-1,1\}\), link successive occurrences of each variable by equations \(x-x'=0\), and add one reference sign \(h_j\) per clause. The reference signs are linked in a second chain. For a clause \(j\) of size \(t\), I add
+\begin{equation}\label{eq:clause}
+       \sum_{\ell=1}^{t}\varepsilon_{j,\ell}x_{j,\ell}
+           +(t-2)h_j=0.
+\end{equation}
+If the reference signs are \(-1\), I can flip all signs because the equations are homogeneous. With \(h_j=1\), the left side of \eqref{eq:clause} is twice the number of true literals minus two. The equations are therefore feasible exactly when the formula is satisfiable. Repeated occurrences remain separate columns. Empty clauses cause no difficulty: their equation is \(-2h_j=0\). I may reduce from formulas with at least one clause.
+
+Before reduction to lowest terms, the rescaled denominators contain a factor \(3N\). To keep
+\(5\) and \(11\) available for two fixed groups of items, add unused signs
+so that their total number \(N\) satisfies \(N\ge2\) and \(\gcd(N,55)=1\). For example, from \(N_0\) signs I may use \(N=55(N_0+1)+1\). Denote the resulting sign-equation coefficients by \(a_{ji}\), for \(1\le i\le N\). Each column occurs in at most two chain equations and one clause equation.
+The absolute value of its coefficient in a clause is at most two, so every
+column has absolute coefficient sum at most four. Each row also has
+absolute coefficient sum at most four.
+
+For each sign \(i\) I introduce two labeled rational weights, one for each proposed sign \(\sigma\). Attach a different prime \(\rho_j\) to each sign equation, and a different prime \(\pi_e\) to each edge of the path \(1,2,\ldots,N\), disjoint from the \(\rho_j\)'s. Let \(S\) be the set of all these primes and \(M=|S|\). I choose them all greater than \(165N+M+8\). In \eqref{eq:raw}, a missing endpoint term is zero:
+\begin{equation}\label{eq:raw}
+       W_{i,\sigma}
+        =1+\frac{\mathbf 1_{i<N}}{\pi_i}
+              -\frac{\mathbf 1_{i>1}}{\pi_{i-1}}
+              +\sigma\sum_j\frac{a_{ji}}{\rho_j}.
+\end{equation}
+Summing both proposals cancels the equation terms, and summing along
+the path cancels the path terms. The full weight is \(2N\). Each weight differs from one by less than \(6/7\), and each reduced denominator uses at most five primes of \(S\).
+
+A subset of weight \(N\) chooses one proposed sign per variable. Indeed, write \(t_i\in\{0,1,2\}\) for the number selected at \(i\). Multiply the subset equation by \(P_S=\prod_{p\in S}p\). Modulo
+\(\pi_i\), the only surviving term is
+\((P_S/\pi_i)(t_i-t_{i+1})\). The prefactor is invertible modulo \(\pi_i\),
+so \(t_i=t_{i+1}\) since each count is \(0,1,\) or \(2\). Modulo
+\(\rho_j\), the same argument shows that \(\rho_j\) divides the sum of
+the selected signed coefficients in row \(j\). At most two proposals
+contribute per column, so the row bound makes its absolute value at most
+eight. The sum is therefore zero. Removing all these rational terms leaves \(\sum_i t_i=N\), so each \(t_i=1\). Conversely, a sign solution gives such a subset. This follows the paired rational-weight approach to rational \textsc{Partition} of Wojtczak \cite[Theorems 4--5]{woj}; the occurrence chains here bound the denominator support of every individual weight.
+
+Divide the weights in \eqref{eq:raw} by \(3N\). Label the resulting \(2N\) fractions \(x_i=A_i/D_i\) in lowest terms, now indexing both proposals by a single \(i\). Then
+\begin{equation}\label{eq:source}
+        \sum_i x_i=2/3,\qquad 0<x_i<1,\qquad
+        \text{the target subset weight is }1/3.
+\end{equation}
+Each \(D_i\) divides \(3N\) times a product of at most five distinct primes of \(S\). In particular \(5,11\nmid D_i\). This use of small \emph{individual} denominators does not require a small common denominator.
+
+\section{From rational weights to unit fractions}
+\label{sec:target}
+The conversion needs a fresh prime \(q_i\) for each source fraction and a
+multiplier \(c_i\) coprime to every source denominator. The fresh prime
+will detect which tag was selected. Coprimality will constrain the total
+weight contributed by the split groups.
+
+Set \(F=3N\cdot5\cdot11=165N\) and \(H=(M+2)F\sum_i D_i+F+33\). Choose a distinct prime \(q_i>H\) for each source fraction. I need a positive multiplier \(c_i\) with
+\begin{equation}\label{eq:crt-conditions}
+       c_i\le H,\qquad A_iq_ic_i\equiv1\pmod{D_i},
+       \qquad \gcd(c_i,F)=1,\qquad
+       p\nmid c_i\quad(p\in S).
+\end{equation}
+In particular \(\gcd(c_i,D_\ell)=1\) for every \(\ell\). To construct it, let \(V\) be the product of the distinct primes of \(F\) not dividing \(D_i\). The moduli \(D_i,V\) are coprime; \(q_i>D_i\) and \(\gcd(A_i,D_i)=1\). Use the Chinese remainder theorem to solve
+\[
+       c\equiv(A_iq_i)^{-1}\pmod{D_i},
+       \qquad c\equiv1\pmod V.
+\]
+Let \(w\) be a solution with \(0\le w<D_iV\). The \(M+1\) candidates
+\[
+       w+(j+1)D_iV,\qquad 0\le j\le M,
+\]
+all avoid the prime divisors of \(F\). A prime \(p\in S\) dividing \(D_iV\) divides none of these candidates: the base residue is coprime to \(D_iV\). Every other \(p\in S\) divides at most one candidate because \(p>M\). Hence a candidate avoids the entire set \(S\). It is less than \((M+2)D_iV\le H\). The multipliers need not be pairwise coprime.
+
+Define \(K_i=(A_iq_ic_i-1)/D_i\). This is a positive integer less than \(q_i c_i\) since \(q_i>D_i\) and \(0<x_i<1\). Replace the source fraction \(x_i\) by the following individually listed items:
+\begin{equation}\label{eq:bundle}
+     \underbrace{\frac1{q_ic_i},\ldots,\frac1{q_ic_i}}_{K_i\ \text{copies}}
+       \quad\text{and the tag}\quad \frac1{D_iq_ic_i}.
+\end{equation}
+Call these items the bundle for \(x_i\). The congruence in
+\eqref{eq:crt-conditions} gives
+\(K_i/(q_i c_i)+1/(D_iq_i c_i)=x_i\). Add the following two groups,
+called anchors
+\begin{align*}
+       &1/5,\ 1/5,\ 1/5,\ 1/15,\\
+       &\underbrace{1/11,\ldots,1/11}_{7\ \text{copies}},\ 1/33 .
+\end{align*}
+Both anchors have weight \(2/3\), so the complete output has volume two. Three bins always suffice: fill one with all the ordinary bundles and use one for each anchor.
+
+\subsection*{Recovering the selected weights}
+Suppose there is a two-bin packing. Each bin has load exactly one. In a bin, let \(k_i\) be the number of coarse copies from \eqref{eq:bundle}, and let \(z_i\in\{0,1\}\) indicate whether its tag is present. Multiply the equation for the bin's load by
+\[
+       L=15\cdot33\prod_i (D_i q_i c_i).
+\]
+The prime \(q_i\) divides only its own bundle denominator \(D_iq_ic_i\), and does so to the first power; this follows from \(q_i>H\), the distinctness of the \(q_i\)'s, and \(c_\ell,D_\ell\le H\). Modulo \(q_i\), every term from another bundle or from an anchor vanishes.
+The surviving term has a factor \(L/(D_iq_ic_i)\), which is invertible
+modulo \(q_i\). Thus
+\[
+      D_i k_i+z_i\equiv0\pmod{q_i}.
+\]
+Since \(D_iK_i+1=A_iq_ic_i\) and \(D_i\) is coprime to \(q_i\), there is an integer \(u_i\) such that
+\begin{equation}\label{eq:lift}
+      k_i=z_iK_i+q_i u_i,\qquad
+      \frac{k_i}{q_ic_i}+\frac{z_i}{D_iq_ic_i}
+          =z_i x_i+\frac{u_i}{c_i}.
+\end{equation}
+For a small illustration of the congruence, take \(D_i=3\), \(q_i=7\),
+\(c_i=4\), and \(K_i=9\). The tag and two coarse copies give \(u_i=-1\)
+and contribute \(1/3-1/4\). The proof below controls the sum of the
+corrections \(u_i/c_i\).
+
+The same modular reasoning for the anchors gives \(3k+z\equiv0\pmod5\) or \(\pmod{11}\). Here \(k\) counts the \(1/5\) or \(1/11\) items and \(z\) records the
+\(1/15\) or \(1/33\) item. Each modulus is prime to \(3\), and the number
+of copies is below the modulus. Each value of \(z\) therefore allows at
+most one count in range. The count is zero for \(z=0\), and for \(z=1\)
+the full count satisfies the congruence, since \(3\cdot3+1=10\) and
+\(3\cdot7+1=22\). Thus each anchor stays together. Both anchors weigh more than \(1/2\), so a feasible packing puts exactly one in each bin.
+
+Consider either bin and subtract its anchor. By \eqref{eq:lift},
+\begin{equation}\label{eq:common}
+       \frac13-\sum_i z_i x_i=\sum_i\frac{u_i}{c_i}.
+\end{equation}
+Let \(R\) be the common value in \eqref{eq:common}. Multiplication by
+\(3\prod_iD_i\) or by \(\prod_i c_i\) makes \(R\) an integer. These two
+multipliers are coprime by \eqref{eq:crt-conditions} because \(3\mid F\)
+and \(c_i\) is coprime to every \(D_\ell\). B\'ezout's identity expresses
+\(R\) as an integer combination of the two integer multiples, so \(R\)
+itself is integral. By \eqref{eq:source}, the left side of \eqref{eq:common} belongs to \([-1/3,1/3]\), so it is zero. The tags therefore exhibit a source subset of weight \(1/3\). For the other direction, given such a subset, put its whole bundles and one anchor in the first bin, and everything else in the second. Both bin loads are one.
+
+\section{Size of the construction and approximation}
+\begin{lemma}\label{lem:primes}
+For every integer \(T\ge1\) there are at least \(T\) primes at most \(2T^2\). In particular \(K\) distinct primes greater than \(H\) can be found by trial division up to \(2(H+K+1)^2\).
+\end{lemma}
+
+\begin{proof}
+Write \(n=T^2\) and \(P=\#\{p\text{ prime}:p\le2n\}\). Every prime power dividing \(\binom{2n}{n}\) at its full multiplicity is at most \(2n\): each summand \(\lfloor 2n/p^j\rfloor-2\lfloor n/p^j\rfloor\) in its exponent is either zero or one. Hence \(\binom{2n}{n}\le(2n)^P\). The largest term in the sum \(4^n=\sum_k\binom{2n}{k}\) is the central one, so \(4^n\le(2n+1)(2n)^P\). The bound \(2T^2+1<4^T\) follows by induction: it holds at \(T=1\), and
+\(2(T+1)^2+1\le4(2T^2+1)\) for \(T\ge1\). If \(P\le T-1\), then
+\[
+        4^{T^2}\le(2T^2+1)^T <(4^T)^T,
+\]
+a contradiction. Taking \(T=H+K+1\) leaves at least \(K\) primes after discarding those at most \(H\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hard}]
+The construction uses linearly many variables, equations, and weights in
+the size of the formula. Lemma~\ref{lem:primes} bounds every source prime by a polynomial in that size. Because each \(D_i\) uses at most five source primes and the factor \(3N\), the \(D_i\), \(F\), and \(H\) are polynomially bounded as numbers. Apply the lemma again to bound all \(q_i\). Find the multipliers by the stated CRT construction, or simply scan \(1\) to \(H\) for \eqref{eq:crt-conditions}. The construction can use trial division throughout. Each of \(q_i c_i,D_iq_ic_i,K_i\) is polynomially bounded. Therefore even writing each copy separately and each denominator in unary takes polynomial time. The equivalences in Sections~\ref{sec:source}--\ref{sec:target} prove strong NP-hardness.
+
+For membership in NP, a certificate marks the individual items assigned to the first bin. Add the sizes of all items and of the marked items exactly. For example, if the running total is \(U/D\), adding \(1/d_j\) replaces \((U,D)\) by \((U d_j+D,Dd_j)\). These integers use \(O(\log m+\sum_j\log d_j)\) bits. Thus checking total size two and first-bin load one takes polynomial time. The complement fits the second bin.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ratio}]
+On the constructed instances, \(\OPT=2\) on YES and \(\OPT=3\) on NO. A feasible solution with ratio strictly below \(3/2\) must use two bins on YES and cannot do so on NO.
+
+For the upper bound, use one bin if the total is at most one. Otherwise
+\(\OPT\ge2\). Process items in nonincreasing size, putting each in the
+first existing bin in which it fits and opening a new bin when necessary.
+This is a deterministic Any Fit Decreasing rule. By
+\cite[Theorem~3.1]{bnt}, it uses at most
+\(\lceil\sum_j 1/d_j\rceil+1\le\OPT+1\le\tfrac32\OPT\) bins. Sorting the
+denominators and comparing loads by exact rational arithmetic takes
+polynomial time. The additive guarantee also gives asymptotic ratio one.
+\end{proof}
+
+\section*{Formal verification}
+Lean 4.36.0 verifies the reduction from sparse sign equations to
+individually indexed unit-fraction items. It checks the supply of primes,
+the multiplier bounds, the decoding of arbitrary splits, and the
+existence of a three-bin packing. It also verifies the numerical
+inequalities used in the approximation argument.
+
+The manuscript derives the sign equations from \exact{}, gives the
+polynomial running-time and NP membership arguments, and uses Schaefer's
+source hardness theorem and the Any Fit Decreasing bound of Bar-Noy,
+Ladner and Tamir.
+
+\section*{Disclosure}
+I used GPT 6.3 Astra to assist with the literature search, reduction,
+testing, drafting, and Lean formalization.
+
+\begin{thebibliography}{9}
+\bibitem{bnt}
+A. Bar-Noy, R. E. Ladner, and T. Tamir,
+\emph{Windows scheduling as a restricted version of bin packing},
+ACM Trans. Algorithms \textbf{3} (2007), no. 3, Article 28.
+\href{https://doi.org/10.1145/1273340.1273344}{doi:10.1145/1273340.1273344}.
+\href{https://cs.idc.ac.il/~tami/Papers/WSasBP_TALG.pdf}{Manuscript dated January 29, 2006}.
+
+\bibitem{nemeth}
+Z. N\'emeth,
+\emph{On optimal unit fraction bin packing},
+Ann. Univ. Sci. Budapest. Sect. Comput. \textbf{46} (2017), 215--222.
+\href{https://doi.org/10.71352/ac.46.215}{doi:10.71352/ac.46.215}.
+
+\bibitem{openai}
+OpenAI,
+\emph{Additive hardness and unbounded configuration gaps in bin packing},
+preprint, September 24, 2026.
+\href{https://github.com/openai/math/tree/main/preprints/Additive-hardness-and-unbounded-configuration-gaps-in-bin-packing-September-24-2026}{Preprint}.
+
+\bibitem{schaefer}
+T. J. Schaefer,
+\emph{The complexity of satisfiability problems},
+Proc. 10th ACM Symp. Theory of Computing, 1978, pp. 216--226.
+\href{https://doi.org/10.1145/800133.804350}{doi:10.1145/800133.804350}.
+
+\bibitem{woj}
+D. Wojtczak,
+\emph{On strong NP-completeness of rational problems},
+Computer Science---Theory and Applications, CSR 2018, pp. 308--320.
+\href{https://arxiv.org/abs/1802.09465}{arXiv:1802.09465}.
+
+\bibitem{yuansun}
+R. Yuan and Z. Sun,
+\emph{Additive rounding in exact-volume bin packing},
+preprint, 2026.
+\href{https://hexagonmath.org/2610.00395v3}{Hexagon, version 3}.
+\end{thebibliography}
+
+\end{document}
